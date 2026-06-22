@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fourier & Complejos · Respuesta final como en el problemario</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div>
+      <h1 class="brand">Fourier<sup>&amp;</sup> Complejos</h1>
+      <p class="tagline">Respuesta final exacta · Coeficientes inferidos automáticamente.</p>
+    </div>
+  </div>
+  <nav>
+    <button class="tab-btn active" data-tab="fourier">Series de Fourier</button>
+    <button class="tab-btn" data-tab="complejos">Números complejos</button>
+  </nav>
+</header>
+
+<main>
+
+  <section class="panel active" id="panel-fourier">
+    <div class="card">
+      <h2>1. Define tu función <span class="tag">f(x)</span></h2>
+      
+      <div class="radio-group">
+        <label><input type="radio" name="modo_funcion" value="normal" checked> Función Normal</label>
+        <label><input type="radio" name="modo_funcion" value="partes"> Función por Partes (2 Tramos)</label>
+      </div>
+
+      <div id="modo-normal-ui" class="">
+        <div class="preset-buttons">
+          <button data-f="pi+x" data-L="pi">Ej. 2 (π+x)</button>
+          <button data-f="abs(sin(x))" data-L="pi">Ej. 3 (|sen x|)</button>
+          <button data-f="pi-2*x" data-L="pi">Ej. 4 (π-2x)</button>
+          <button data-f="3-x" data-L="2">Ej. 5 (3-x, L=2)</button>
+          <button data-f="2*x" data-L="1">Ej. 6 (2x, L=1)</button>
+        </div>
+        <div class="row cols-3">
+          <div>
+            <label>f(x) =</label>
+            <input type="text" id="f-input" value="pi + x">
+          </div>
+          <div>
+            <label>Semiperiodo L</label>
+            <input type="text" id="L-input" value="pi">
+          </div>
+          <div>
+            <label>Términos (N)</label>
+            <input type="number" id="N-input" value="6" min="1" max="30">
+          </div>
+        </div>
+      </div>
+
+      <div id="modo-partes-ui" class="hidden">
+        <div class="preset-buttons">
+          <button data-f1="1" data-a1="-pi" data-b1="0" data-f2="0" data-a2="0" data-b2="pi" data-L="pi">Ej. 1a</button>
+          <button data-f1="x" data-a1="-pi" data-b1="0" data-f2="3*x" data-a2="0" data-b2="pi" data-L="pi">Ej. 1b</button>
+        </div>
+        <div class="row cols-3" style="margin-bottom: 10px;">
+          <div><label>Tramo 1: f₁(x) =</label><input type="text" id="f1-input" value="1"></div>
+          <div><label>Desde x =</label><input type="text" id="a1-input" value="-pi"></div>
+          <div><label>Hasta x =</label><input type="text" id="b1-input" value="0"></div>
+        </div>
+        <div class="row cols-3">
+          <div><label>Tramo 2: f₂(x) =</label><input type="text" id="f2-input" value="0"></div>
+          <div><label>Desde x =</label><input type="text" id="a2-input" value="0"></div>
+          <div><label>Hasta x =</label><input type="text" id="b2-input" value="pi"></div>
+        </div>
+        <div class="row cols-2" style="margin-top:14px;">
+           <div><label>Semiperiodo L</label><input type="text" id="L-partes-input" value="pi"></div>
+          <div><label>Términos (N)</label><input type="number" id="N-partes-input" value="6" min="1" max="30"></div>
+        </div>
+      </div>
+
+      <label>Tipo de serie</label>
+      <select id="serie-tipo">
+        <option value="general">General (Fourier completa)</option>
+        <option value="par">Extensión PAR (solo cosenos)</option>
+        <option value="impar">Extensión IMPAR (solo senos)</option>
+      </select>
+      
+      <button class="btn" id="btn-calc-fourier">Calcular serie y mostrar pasos</button>
+    </div>
+    
+    <div id="fourier-output"></div>
+  </section>
+
+  <section class="panel" id="panel-complejos">
+    <div class="card">
+      <h2>2. Calculadora de números complejos <span class="tag alt">a + bi</span></h2>
+      <label for="cx-input">Expresión</label>
+      <input type="text" id="cx-input" value="1/i">
+      <div class="examples">
+        <button data-expr="1/i">1 / i</button>
+        <button data-expr="i^2">i^2</button>
+        <button data-expr="(2+3i)*(1-i)">(2+3i)(1-i)</button>
+        <button data-expr="sqrt(-9)">sqrt(-9)</button>
+        <button data-expr="conj(3+4i)">conj(3+4i)</button>
+        <button data-expr="abs(-3+4i)">|−3+4i|</button>
+      </div>
+      <button class="btn" id="btn-calc-complejo">Calcular y explicar</button>
+    </div>
+    <div id="complejo-output"></div>
+  </section>
+
+</main>
+
+<footer>
+  Respuesta final con sumatoria infinita · Inferencia automática de fórmulas
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
