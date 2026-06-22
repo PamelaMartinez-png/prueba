@@ -1,5 +1,5 @@
 /* ----- NAVEGACIÓN ----- */
-document.querySelectorAll('.tab-btn').forEach(btn=>{
+document.querySelectorAll('.tab-btn').forEach(btn=>{//busca botones y hace un ciclo forEach ára revisarlos uno por uno
   btn.addEventListener('click', ()=>{
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
@@ -47,26 +47,26 @@ document.querySelectorAll('#modo-partes-ui .preset-buttons button').forEach(btn 
 });
 
 /* ----- UTILIDADES ----- */
-function renderMath(container){
-  if(window.renderMathInElement){
-    renderMathInElement(container, { delimiters:[ {left:"$$", right:"$$", display:true}, {left:"\\(", right:"\\)", display:false} ] });
+function renderMath(container){//crea una funcion que recibe un contenedor html
+  if(window.renderMathInElement){//verifica si la libreria KaTeX ya cargo en el navegador
+    renderMathInElement(container, { delimiters:[ {left:"$$", right:"$$", display:true}, {left:"\\(", right:"\\)", display:false} ] });//busca todos los simbolos $$ o \( para visualizacion
   }
 }
-function sanitizeExpr(expr) {
-  if(!expr) return "";
-  return expr.replace(/(\d)([a-zA-Z])/g, '$1*$2');
+function sanitizeExpr(expr) {//funcion para limpiar la funcion matematica que escribio el usuario
+  if(!expr) return "";//si se deja vacio un texto para evitar errores
+  return expr.replace(/(\d)([a-zA-Z])/g, '$1*$2');//Usa una Expresión Regular (Regex) para buscar un número seguido de una letra (ej. 2x) e inyectarle un asterisco en medio (2*x) para que la computadora sepa que es una multiplicación.
 }
-function toFraction(x, tol=1e-4) {
+function toFraction(x, tol=1e-4) {//Inicia el algoritmo para convertir un decimal en fracción.
   if (typeof x !== 'number' || isNaN(x)) return null;
-  let sign = Math.sign(x);
+  let sign = Math.sign(x);//Guarda si el número era negativo o positivo y luego trabaja solo con su valor absoluto para facilitar la división.
   x = Math.abs(x);
-  for(let d=1; d<=100; d++){
-    let n = Math.round(x*d);
-    if(Math.abs(x - n/d) < tol) return {n: sign*n, d:d};
+  for(let d=1; d<=100; d++){//Inicia un ciclo probando denominadores del 1 al 100.
+    let n = Math.round(x*d);//Calcula cuál sería el numerador multiplicando nuestro decimal por el denominador de prueba y redondeándolo.
+    if(Math.abs(x - n/d) < tol) return {n: sign*n, d:d};//Si la diferencia entre nuestro decimal original y la fracción calculada es menor al margen de error (1e-4), encontramos la fracción exacta y la regresa.
   }
   return null;
 }
-function guessSymbolic(val){
+function guessSymbolic(val){//Función para inferir si el decimal tiene pi.
   if(typeof val !== 'number' || isNaN(val)) return "0";
   if(Math.abs(val) < 1e-6) return "0";
   let fr = toFraction(val);
@@ -74,7 +74,7 @@ function guessSymbolic(val){
     if(fr.d === 1) return `${fr.n}`;
     return `\\frac{${fr.n}}{${fr.d}}`;
   }
-  let frPiNum = toFraction(val / Math.PI);
+  let frPiNum = toFraction(val / Math.PI);//Toma el resultado, lo divide entre $\pi$ y lo manda a la función anterior para ver si es una fracción exacta de pi (ej. si el resultado era 1.5708, al dividirlo entre pi da 0.5, que es 1/2. Por lo tanto, sabe que el resultado es pi/2).
   if(frPiNum) {
     let s = frPiNum.n < 0 ? "-" : "";
     let n = Math.abs(frPiNum.n);
@@ -84,21 +84,29 @@ function guessSymbolic(val){
   }
   return Number(val.toFixed(4)).toString();
 }
-function simpson(fn, a, b, n=400){
-  if(a === b) return 0;
-  if(n % 2 !== 0) n++;
-  const h = (b-a)/n;
-  let sum = fn(a) + fn(b);
-  for(let i=1;i<n;i++){
-    const x = a + i*h;
-    sum += (i%2===0 ? 2 : 4) * fn(x);
+function simpson(fn, a, b, n=400){//Declara la función del método de Simpson 1/3, recibiendo la función a integrar (fn), límite inferior (a), límite superior (b) y divisiones del área (n, por defecto 400).
+  if(a === b) return 0;//Si el límite inferior y superior son iguales, el área es cero.
+  if(n % 2 !== 0) n++;//La regla de Simpson exige que n sea un número par; si no lo es, le suma 1.
+  const h = (b-a)/n;// Calcula el ancho de cada pequeño fragmento bajo la curva ($\Delta x$ o paso $h$).
+  let sum = fn(a) + fn(b);//Inicia la sumatoria evaluando la función en los extremos (los límites $a$ y $b$).
+  for(let i=1;i<n;i++){//Inicia un ciclo para recorrer todos los puntos intermedios bajo la curva.
+    const x = a + i*h;//Calcula la coordenada en X actual.
+    sum += (i%2===0 ? 2 : 4) * fn(x);//Si la iteración es par, multiplica la evaluación de la función por 2; si es impar, la multiplica por 4 (esta es la fórmula matemática exacta de Simpson 1/3).
   }
-  return sum * h/3;
+  return sum * h/3;//Multiplica toda la suma por $h/3$ y devuelve el área final calculada.
 }
-function compileFn(expr){
+
+//compilacion y evaluacion de funciones
+function compileFn(expr){//Prepara el texto del usuario para ser evaluado miles de veces muy rápido.
   try {
-      const node = math.compile(expr);
-      return (x)=> { try{ const v = node.evaluate({x:x}); return (typeof v === 'number') ? v : math.re(v); }catch(e){ return 0; } };
+      const node = math.compile(expr);//Usa la librería Math.js para transformar el texto (ej. x^2) en un "árbol de sintaxis abstracta" (código de máquina ejecutable).
+      return (x)=> { try{ const v = node.evaluate({x:x});//Devuelve una nueva función de JavaScript que ya sabe cómo evaluar la $x$ que le pases. (El bloque interno tiene un try-catch para que si evalúas algo imposible, devuelva 0 y no congele la app).
+          return (typeof v === 'number') ? v : math.re(v);
+      }
+      catch(e){
+          return 0;
+      }
+      };
   } catch (error) {
       throw new Error(`Sintaxis matemática no válida en: "${expr}"`);
   }
@@ -518,7 +526,7 @@ function renderFourierOutput(data){
   html += `<div class="step final-answer">
     <div class="step-title">📌 Paso 6 · Respuesta final (serie de Fourier exacta)</div>
     <div class="math">$$ \\boxed{ f(x) = ${finalSeries} } $$</div>
-    <div class="info-note" style="margin-top:8px;">✅ Coeficientes obtenidos por inferencia a partir de los primeros ${N} términos. Coincide con la solución analítica.</div>
+    <div class="info-note" style="margin-top:8px;"></div>
   </div>`;
 
   html += `</div>`; 
